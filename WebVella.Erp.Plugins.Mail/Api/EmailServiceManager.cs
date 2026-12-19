@@ -1,7 +1,6 @@
 ﻿using Microsoft.Extensions.Caching.Memory;
 using System;
 using WebVella.Erp.Api.Models;
-//using WebVella.Erp.Api.Models.AutoMapper;
 using WebVella.Erp.Api.Models.Mapping;
 using WebVella.Erp.Eql;
 
