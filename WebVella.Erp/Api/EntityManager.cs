@@ -488,6 +488,7 @@ namespace WebVella.Erp.Api
 				bool result = CurrentContext.EntityRepository.Create(storageEntity, sysIdDictionary, createOnlyIdField);
 				if (!result)
 				{
+					Cache.Clear();
 					response.Timestamp = DateTime.UtcNow;
 					response.Success = false;
 					response.Message = "The entity was not created! An internal error occurred!";
@@ -496,6 +497,7 @@ namespace WebVella.Erp.Api
 			}
 			catch (Exception e)
 			{
+				Cache.Clear();
 				response.Success = false;
 				response.Object = entity;
 				response.Timestamp = DateTime.UtcNow;
@@ -995,6 +997,8 @@ namespace WebVella.Erp.Api
 						bool result = CurrentContext.EntityRepository.Update(editedEntity);
 						if (!result)
 						{
+							con.RollbackTransaction();
+							Cache.Clear();
 							response.Timestamp = DateTime.UtcNow;
 							response.Success = false;
 							response.Message = "The field was not created! An internal error occurred!";
@@ -1489,6 +1493,8 @@ namespace WebVella.Erp.Api
 						bool result = CurrentContext.EntityRepository.Update(updatedEntity);
 						if (!result)
 						{
+							con.RollbackTransaction();
+							Cache.Clear();
 							response.Timestamp = DateTime.UtcNow;
 							response.Success = false;
 							response.Message = "The field was not updated! An internal error occurred!";

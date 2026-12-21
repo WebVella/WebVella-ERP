@@ -541,6 +541,7 @@ namespace WebVella.Erp.Api
                 if (storageRelation != null)
                 {
 					CurrentContext.RelationRepository.Delete(relationId);
+					Cache.Clear();
                     response.Object = storageRelation.MapTo<EntityRelation>();
                     response.Success = true;
                     response.Message = "The entity relation was deleted!";
