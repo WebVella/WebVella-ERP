@@ -1,5 +1,3 @@
-﻿//using AutoMapper;
-//using AutoMapper.Configuration;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -31,12 +29,6 @@ namespace WebVella.Erp.Plugins.Mail
 		//	var list = new List<Type>();
 		//	list.Add( typeof(ProcessSmtpQueueJob) );
 		//	return list;
-		//}
-
-		//public override void SetAutoMapperConfiguration(MapperConfigurationExpression cfg)
-		//{
-		//	Api.AutoMapper.MailPluginAutoMapperConfiguration.Configure(cfg);
-		//	base.SetAutoMapperConfiguration(cfg);
 		//}
 
 		public override void RegisterMappingStrategies()
