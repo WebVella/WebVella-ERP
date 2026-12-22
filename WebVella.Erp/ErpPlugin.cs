@@ -1,5 +1,3 @@
-﻿//using AutoMapper;
-//using AutoMapper.Configuration;
 using Newtonsoft.Json;
 using Npgsql;
 using System;
@@ -49,11 +47,6 @@ namespace WebVella.Erp
 
 		[JsonProperty(PropertyName = "icon_url")]
 		public virtual string IconUrl { get; protected set; }
-
-		//[Obsolete("AutoMapper library will be removed and this method with it")]
-		//public virtual void SetAutoMapperConfiguration(MapperConfigurationExpression cfg)
-		//{
-		//}
 
 		public virtual void RegisterMappingStrategies()
 		{

@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Data;
 using WebVella.Erp.Api.Models;
 using WebVella.Erp.Database;
-//using WebVella.Erp.Api.Models.AutoMapper;
 using WebVella.Erp.Api.Models.Mapping;
 using Newtonsoft.Json;
 using WebVella.Erp.Eql;
