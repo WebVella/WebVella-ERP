@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using WebVella.Erp.Api;
 using WebVella.Erp.Api.Models;
-//using WebVella.Erp.Api.Models.AutoMapper;
 using WebVella.Erp.Api.Models.Mapping;
 using WebVella.Erp.Database;
 using WebVella.Erp.Hooks;
@@ -901,13 +900,6 @@ namespace WebVella.Erp
 			JobManager.Current.RegisterJobTypes(this);
 			HookManager.RegisterHooks(this);
 		}
-
-		//public void SetAutoMapperConfiguration()
-		//{
-		//	foreach (ErpPlugin plugin in Plugins)
-		//		plugin.RegisterMappingStrategies();
-		//		//plugin.SetAutoMapperConfiguration(ErpAutoMapperConfiguration.MappingExpressions);
-		//}
 
 		public void InitializeBackgroundJobs(List<JobType> additionalJobTypes = null)
 		{
