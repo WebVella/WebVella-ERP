@@ -4,7 +4,6 @@ using NpgsqlTypes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using WebVella.Erp.Api;
 using WebVella.Erp.Api.Models;
 using WebVella.Erp.Database.Models;
 
@@ -37,26 +36,24 @@ namespace WebVella.Erp.Database
 
 		public bool Create(DbEntityRelation relation)
 		{
-			try
-			{
-				if (relation == null)
-					throw new ArgumentNullException("relation");
+			if (relation == null)
+				throw new ArgumentNullException("relation");
 
-				List<DbParameter> parameters = new List<DbParameter>();
+			List<DbParameter> parameters = new List<DbParameter>();
 
-				JsonSerializerSettings settings = new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.Auto };
+			JsonSerializerSettings settings = new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.Auto };
 
-				DbParameter parameterId = new DbParameter();
-				parameterId.Name = "id";
-				parameterId.Value = relation.Id;
-				parameterId.Type = NpgsqlDbType.Uuid;
-				parameters.Add(parameterId);
+			DbParameter parameterId = new DbParameter();
+			parameterId.Name = "id";
+			parameterId.Value = relation.Id;
+			parameterId.Type = NpgsqlDbType.Uuid;
+			parameters.Add(parameterId);
 
-				DbParameter parameterJson = new DbParameter();
-				parameterJson.Name = "json";
-				parameterJson.Value = JsonConvert.SerializeObject(relation, settings);
-				parameterJson.Type = NpgsqlDbType.Json;
-				parameters.Add(parameterJson);
+			DbParameter parameterJson = new DbParameter();
+			parameterJson.Name = "json";
+			parameterJson.Value = JsonConvert.SerializeObject(relation, settings);
+			parameterJson.Type = NpgsqlDbType.Json;
+			parameters.Add(parameterJson);
 
                 List<DbEntity> entities = CurrentContext.EntityRepository.Read();
 
@@ -66,86 +63,73 @@ namespace WebVella.Erp.Database
                 DbBaseField originField = originEntity.Fields.FirstOrDefault(f => f.Id == relation.OriginFieldId);
                 DbBaseField targetField = targetEntity.Fields.FirstOrDefault(f => f.Id == relation.TargetFieldId);
 
-				string originTableName = $"rec_{originEntity.Name}";
-				string targetTableName = $"rec_{targetEntity.Name}";
+			string originTableName = $"rec_{originEntity.Name}";
+			string targetTableName = $"rec_{targetEntity.Name}";
 
-				using (DbConnection con = DbContext.Current.CreateConnection())
-				{
-					con.BeginTransaction();
-
-					try
-					{
-						bool result = DbRepository.InsertRecord("entity_relations", parameters);
-
-						if (relation.RelationType == EntityRelationType.ManyToMany)
-						{
-							DbRepository.DeleteNtoNRelation(relation.Name, originTableName, targetTableName);
-							DbRepository.CreateNtoNRelation(relation.Name, originTableName, originField.Name, targetTableName, targetField.Name);
-						}
-						else
-						{
-							DbRepository.DeleteRelation(relation.Name, targetTableName);
-							if (originField.Name != "id")
-								DbRepository.DropIndex($"idx_r_{relation.Name}_{originField.Name}");
-							if (targetField.Name != "id")
-								DbRepository.DropIndex($"idx_r_{relation.Name}_{targetField.Name}");
-
-							DbRepository.CreateRelation(relation.Name, originTableName, originField.Name, targetTableName, targetField.Name);
-							if (originField.Name != "id")
-								DbRepository.CreateIndex($"idx_r_{relation.Name}_{originField.Name}", originTableName, originField.Name, null);
-							if (targetField.Name != "id")
-								DbRepository.CreateIndex($"idx_r_{relation.Name}_{targetField.Name}", targetTableName, targetField.Name, null);
-						}
-
-						con.CommitTransaction();
-						return true;
-					}
-					catch
-					{
-						con.RollbackTransaction();
-						throw;
-					}
-				}
-			}
-			finally
+			using (DbConnection con = DbContext.Current.CreateConnection())
 			{
-				Cache.Clear();
+				con.BeginTransaction();
+
+				try
+				{
+					bool result = DbRepository.InsertRecord("entity_relations", parameters);
+
+					if (relation.RelationType == EntityRelationType.ManyToMany)
+					{
+						DbRepository.DeleteNtoNRelation(relation.Name, originTableName, targetTableName);
+						DbRepository.CreateNtoNRelation(relation.Name, originTableName, originField.Name, targetTableName, targetField.Name);
+					}
+					else
+					{
+						DbRepository.DeleteRelation(relation.Name, targetTableName);
+						if (originField.Name != "id")
+							DbRepository.DropIndex($"idx_r_{relation.Name}_{originField.Name}");
+						if (targetField.Name != "id")
+							DbRepository.DropIndex($"idx_r_{relation.Name}_{targetField.Name}");
+
+						DbRepository.CreateRelation(relation.Name, originTableName, originField.Name, targetTableName, targetField.Name);
+						if (originField.Name != "id")
+							DbRepository.CreateIndex($"idx_r_{relation.Name}_{originField.Name}", originTableName, originField.Name, null);
+						if (targetField.Name != "id")
+							DbRepository.CreateIndex($"idx_r_{relation.Name}_{targetField.Name}", targetTableName, targetField.Name, null);
+					}
+
+					con.CommitTransaction();
+					return true;
+				}
+				catch
+				{
+					con.RollbackTransaction();
+					throw;
+				}
 			}
 		}
 
 		public bool Update(DbEntityRelation relation)
 		{
-			try
+			if (relation == null)
+				throw new ArgumentNullException("relation");
+
+			using (DbConnection con = DbContext.Current.CreateConnection())
 			{
-				if (relation == null)
-					throw new ArgumentNullException("relation");
 
-				using (DbConnection con = DbContext.Current.CreateConnection())
-				{
+				NpgsqlCommand command = con.CreateCommand("UPDATE entity_relations SET json=@json WHERE id=@id;");
 
-					NpgsqlCommand command = con.CreateCommand("UPDATE entity_relations SET json=@json WHERE id=@id;");
+				JsonSerializerSettings settings = new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.Auto };
 
-					JsonSerializerSettings settings = new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.Auto };
+				var parameter = command.CreateParameter() as NpgsqlParameter;
+				parameter.ParameterName = "json";
+				parameter.Value = JsonConvert.SerializeObject(relation, settings);
+				parameter.NpgsqlDbType = NpgsqlDbType.Json;
+				command.Parameters.Add(parameter);
 
-					var parameter = command.CreateParameter() as NpgsqlParameter;
-					parameter.ParameterName = "json";
-					parameter.Value = JsonConvert.SerializeObject(relation, settings);
-					parameter.NpgsqlDbType = NpgsqlDbType.Json;
-					command.Parameters.Add(parameter);
+				var parameterId = command.CreateParameter() as NpgsqlParameter;
+				parameterId.ParameterName = "id";
+				parameterId.Value = relation.Id;
+				parameterId.NpgsqlDbType = NpgsqlDbType.Uuid;
+				command.Parameters.Add(parameterId);
 
-					var parameterId = command.CreateParameter() as NpgsqlParameter;
-					parameterId.ParameterName = "id";
-					parameterId.Value = relation.Id;
-					parameterId.NpgsqlDbType = NpgsqlDbType.Uuid;
-					command.Parameters.Add(parameterId);
-
-					return command.ExecuteNonQuery() > 0;
-				}
-
-			}
-			finally
-			{
-				Cache.Clear();
+				return command.ExecuteNonQuery() > 0;
 			}
 
 		}
@@ -204,55 +188,48 @@ namespace WebVella.Erp.Database
 			string originTableName = $"rec_{originEntity.Name}";
 			string targetTableName = $"rec_{targetEntity.Name}";
 
-			try
+			using (DbConnection con = DbContext.Current.CreateConnection())
 			{
-				using (DbConnection con = DbContext.Current.CreateConnection())
+
+				con.BeginTransaction();
+
+				NpgsqlCommand command = con.CreateCommand("DELETE FROM entity_relations WHERE id=@id;");
+
+				var parameterId = command.CreateParameter() as NpgsqlParameter;
+				parameterId.ParameterName = "id";
+				parameterId.Value = relationId;
+				parameterId.NpgsqlDbType = NpgsqlDbType.Uuid;
+				command.Parameters.Add(parameterId);
+
+				try
 				{
+					command.ExecuteNonQuery();
 
-					con.BeginTransaction();
+					if (originField.Name != "id")
+						DbRepository.DropIndex($"idx_r_{relation.Name}_{originField.Name}");
+					if (targetField.Name != "id")
+						DbRepository.DropIndex($"idx_r_{relation.Name}_{targetField.Name}");
 
-					NpgsqlCommand command = con.CreateCommand("DELETE FROM entity_relations WHERE id=@id;");
-
-					var parameterId = command.CreateParameter() as NpgsqlParameter;
-					parameterId.ParameterName = "id";
-					parameterId.Value = relationId;
-					parameterId.NpgsqlDbType = NpgsqlDbType.Uuid;
-					command.Parameters.Add(parameterId);
-
-					try
+					if (relation.RelationType == EntityRelationType.ManyToMany)
 					{
-						command.ExecuteNonQuery();
-
-						if (originField.Name != "id")
-							DbRepository.DropIndex($"idx_r_{relation.Name}_{originField.Name}");
-						if (targetField.Name != "id")
-							DbRepository.DropIndex($"idx_r_{relation.Name}_{targetField.Name}");
-
-						if (relation.RelationType == EntityRelationType.ManyToMany)
-						{
-							DbRepository.DeleteNtoNRelation(relation.Name, originTableName, targetTableName);
-						}
-						else
-						{
-							DbRepository.DeleteRelation(relation.Name, targetTableName);
-						}
-
-						con.CommitTransaction();
-						return true;
+						DbRepository.DeleteNtoNRelation(relation.Name, originTableName, targetTableName);
 					}
-					catch (Exception)
+					else
 					{
-						con.RollbackTransaction();
+						DbRepository.DeleteRelation(relation.Name, targetTableName);
 					}
+
+					con.CommitTransaction();
+					return true;
 				}
-
-				return false;
-
+				catch (Exception)
+				{
+					con.RollbackTransaction();
+				}
 			}
-			finally
-			{
-				Cache.Clear();
-			}
+
+			return false;
+
 		}
 
 		public void CreateManyToManyRecord(Guid relationId, Guid originId, Guid targetId)
