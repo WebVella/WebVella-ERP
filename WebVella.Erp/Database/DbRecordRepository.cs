@@ -719,6 +719,8 @@ namespace WebVella.Erp.Database
                         }
                         else
                         {
+                            if (!entity.Fields.Any(x => x.Name == s.FieldName))
+                                continue;
                             sortSql = sortSql + " " + tableName + ".\"" + s.FieldName + "\"";
                             if (s.SortType == QuerySortType.Ascending)
                                 sortSql = sortSql + " ASC,";
@@ -1103,6 +1105,8 @@ namespace WebVella.Erp.Database
                         }
                         else
                         {
+                            if (!entity.Fields.Any(x => x.Name == s.FieldName))
+                                continue;
                             sortSql = sortSql + " " + GetTableNameForEntity(entity) + "." + s.FieldName;
                             if (s.SortType == QuerySortType.Ascending)
                                 sortSql = sortSql + " ASC,";
