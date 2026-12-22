@@ -12,14 +12,12 @@ using System.Linq;
 using WebVella.Erp.Api;
 using WebVella.Erp.Api.Models.Mapping;
 
-//using WebVella.Erp.Api.Models.AutoMapper;
 using WebVella.Erp.Database;
 using WebVella.Erp.Jobs;
 using WebVella.Erp.Web.Middleware;
 using WebVella.Erp.Web.Models;
 using WebVella.Erp.Web.Models.Mapping;
 
-//using WebVella.Erp.Web.Models.AutoMapper;
 using WebVella.Erp.Web.Services;
 using WebVella.TagHelpers;
 
@@ -72,16 +70,6 @@ namespace WebVella.Erp.Web
 
 					service = app.ApplicationServices.GetService<IErpService>();
 					ErpMappingBootstrapper.Initialize();
-
-					//var cfg = ErpAutoMapperConfiguration.MappingExpressions; // var cfg = new AutoMapper.Configuration.MapperConfigurationExpression();
-					//ErpAutoMapperConfiguration.Configure(cfg);
-					//ErpWebAutoMapperConfiguration.Configure(cfg);
-
-					////this method append plugin automapper configuration
-					//service.SetAutoMapperConfiguration();
-
-					////this should be called after plugin init
-					//ErpAutoMapper.Initialize(cfg);
 
 					//we used en-US based culture settings for initialization and patch execution
 					{
