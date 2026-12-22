@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using WebVella.Erp.Api;
 using WebVella.Erp.Api.Models;
 using WebVella.Erp.Api.Models.Mapping;
@@ -898,7 +900,18 @@ namespace WebVella.Erp
 			}
 
 			JobManager.Current.RegisterJobTypes(this);
-			HookManager.RegisterHooks(this);
+
+			List<Type> skippedHooks = HookManager.RegisterHooks(this);
+			if (skippedHooks.Count > 0)
+			{
+				ILogger<ErpService> logger = serviceProvider.GetService<ILogger<ErpService>>();
+				foreach (Type skippedHook in skippedHooks)
+				{
+					logger?.LogWarning(
+						"Hook {HookType} was skipped during registration and will not run. HookManager wrote the reason to the debug output.",
+						skippedHook.FullName);
+				}
+			}
 		}
 
 		public void InitializeBackgroundJobs(List<JobType> additionalJobTypes = null)

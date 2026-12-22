@@ -359,7 +359,16 @@ namespace WebVella.Erp.Web.Utils
 				var dictKey = parentId + "-" + containerId;
 
 				nodeContainersDictionary[dictKey] = nodeContainersDictionary[dictKey].FindAll(x => x.Id != movedNode.Id).ToList();
-				nodeContainersDictionary[dictKey].Insert(movedNode.Weight - 1, movedNode);
+				//The moved node has already been removed from the list above, so the weight it asks to be
+				//inserted at can be past the end of the shortened list, or negative. Clamp it so the node
+				//lands at the nearest valid position instead of making List.Insert throw.
+				var targetContainer = nodeContainersDictionary[dictKey];
+				var insertIndex = movedNode.Weight - 1;
+				if (insertIndex < 0)
+					insertIndex = 0;
+				if (insertIndex > targetContainer.Count)
+					insertIndex = targetContainer.Count;
+				targetContainer.Insert(insertIndex, movedNode);
 
 			}
 			#endregion

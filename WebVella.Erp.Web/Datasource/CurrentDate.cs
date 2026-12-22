@@ -56,7 +56,7 @@ namespace WebVella.Erp.Web.DataSource
 			if (arguments.ContainsKey("addSeconds"))
 				addSeconds = (int)arguments["addSeconds"];
 
-			return nowDate.AddYears(addYears).AddMonths(addMonths).AddDays(addDays).AddMinutes(addMinutes).AddSeconds(addSeconds);
+			return nowDate.AddYears(addYears).AddMonths(addMonths).AddDays(addDays).AddHours(addHours).AddMinutes(addMinutes).AddSeconds(addSeconds);
 		
 		}
 	}

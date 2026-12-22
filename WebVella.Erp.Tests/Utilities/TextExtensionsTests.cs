@@ -1,7 +1,7 @@
 using System.Text;
 using WebVella.Erp.Utilities;
 
-namespace WebVella.Erp.Tests;
+namespace WebVella.Erp.Tests.Utilities;
 
 public class TextExtensionsTests
 {

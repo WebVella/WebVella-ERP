@@ -32,8 +32,11 @@ namespace WebVella.Erp.Web.Utils
 				Type type = e.GetType();
 				Array values = Enum.GetValues(type);
 
-				foreach (int val in values)
+				foreach (object boxedValue in values)
 				{
+					// Enum.GetValues boxes each member with its declared underlying type, so unboxing
+					// straight to int fails for an enum declared as ": long" or ": byte".
+					int val = Convert.ToInt32(boxedValue, CultureInfo.InvariantCulture);
 					if (val == e.ToInt32(CultureInfo.InvariantCulture))
 					{
 						var memInfo = type.GetMember(type.GetEnumName(val));
@@ -75,7 +78,7 @@ namespace WebVella.Erp.Web.Utils
 					color = enumAux.Color;
 				}
 
-				selectOptions.Add(new SelectOption() { Value = ((int)val).ToString(), Label = label, Color = color, IconClass = iconClass });
+				selectOptions.Add(new SelectOption() { Value = Convert.ToInt32(val, CultureInfo.InvariantCulture).ToString(), Label = label, Color = color, IconClass = iconClass });
 			}
 			return selectOptions;
 		}

@@ -1,0 +1,11 @@
+{
+	// Configuration for the unit tests. Loaded from the test output directory, in this order:
+	//   config.json  ->  config.local.json  ->  environment variables
+	// Each layer overrides the previous one.
+	//
+	// ConnectionString is deliberately empty here: this file is committed, so it must never
+	// contain a credential. Put the real value in config.local.json, which is git ignored.
+	"Settings": {
+		"ConnectionString": ""
+	}
+}

@@ -1,6 +1,7 @@
 ﻿using HtmlAgilityPack;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -15,7 +16,7 @@ namespace WebVella.Erp.Web.Utils
 			OutValue = null;
 			errorList = new List<string>();
 			if(InValue != null && InValue is Enum){
-				InValue = ((int)InValue).ToString();
+				InValue = Convert.ToInt32(InValue, CultureInfo.InvariantCulture).ToString();
 			}
 
 			switch (fieldType)

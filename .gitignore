@@ -220,3 +220,7 @@ _Pvt_Extensions
 /WebVella.ERP.Site/Pages/WV/Pages
 **/Properties/launchSettings.json
 /.idea/.idea.WebVella.ERP3/.idea
+
+# Local test configuration - holds the connection string used by the unit tests.
+# Never commit credentials. Create it next to config.json and fill in the connection string.
+WebVella.Erp.Tests/config.local.json

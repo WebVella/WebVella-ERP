@@ -3,7 +3,7 @@ using WebVella.Erp.Api.Models;
 
 namespace WebVella.Erp.Hooks
 {
-	[Hook("Provide hook for point in code before entity record update.")]
+	[Hook("Provide hook for point in code before entity record is updated.")]
 	public interface IErpPreUpdateRecordHook
 	{
 		void OnPreUpdateRecord(string entityName, EntityRecord record, List<ErrorModel> errors);
